@@ -35,7 +35,7 @@
       "drat": null,
       "evidence_level": "witness",
       "prior_art": "The bound N(17,2) >= 273 is published by T. A. Lystad, Zenodo DOI 10.5281/zenodo.21840279 (v1.3 bundle), with a periodic witness at N = 272. This repository claims no priority for it.",
-      "notes": "a(17) of A398541 is open; this is the lower side of it. The witness was re-derived from the published description rather than copied - nine +1 then eight -1, period 17, tiled 16 times - and re-checked with nk2/evaluator.py, which reports a maximum |AP sum| of 1 over all 2176 seventeen-term APs in {1..272}. Every such AP has 1 <= d <= 16, so it meets each residue class mod 17 exactly once. No upper bound is claimed: N(17,2) <= V would need UNSAT at N = V from two encoders and no such run exists."
+      "notes": "The lower side of a(17) of A398541 as it stood before this campaign. The witness was re-derived from the published description rather than copied - nine +1 then eight -1, period 17, tiled 16 times - and re-checked with nk2/evaluator.py, which reports a maximum |AP sum| of 1 over all 2176 seventeen-term APs in {1..272}. Every such AP has 1 <= d <= 16, so it meets each residue class mod 17 exactly once. No upper bound is claimed here; N17_2_exact_274 carries one."
     },
     {
       "id": "N17_2_lower_274",
@@ -51,7 +51,7 @@
       "drat": null,
       "evidence_level": "witness",
       "prior_art": "Improves on N(17,2) >= 273 (T. A. Lystad, Zenodo DOI 10.5281/zenodo.21840279, periodic witness at N = 272). To our knowledge no witness at N = 273 has been published: 273 = 16*17 + 1 is exactly where the periodic construction dies, since the AP 1, 18, ..., 273 with d = 17 meets a single residue class mod 17.",
-      "notes": "First found by kissat 4.0.1 on the seqcounter avoidance instance at N = 273 (solved without search - zero conflicts), 2026-08-19, then re-checked by nk2/evaluator.py: every one of the 2193 seventeen-term APs in {1..273} has |sum| = 1. The coloring is non-periodic with 136 positions colored +1. No upper bound is claimed yet; a cube-and-conquer campaign at N = 274 is in progress."
+      "notes": "First found by kissat 4.0.1 on the seqcounter avoidance instance at N = 273 (solved without search - zero conflicts), 2026-08-19, then re-checked by nk2/evaluator.py: every one of the 2193 seventeen-term APs in {1..273} has |sum| = 1. The coloring is non-periodic with 136 positions colored +1. No upper bound is claimed here; N17_2_exact_274 carries one."
     },
     {
       "id": "N17_2_exact_274",
@@ -77,7 +77,7 @@
         }
       },
       "evidence_level": "unsat-dual",
-      "prior_art": "a(17) of OEIS A398541 is open; the published lower bound is N(17,2) >= 273 (T. A. Lystad, Zenodo DOI 10.5281/zenodo.21840279, periodic witness at N = 272). The lower side here, a witness at N = 273, is claimed by this repository as N17_2_lower_274. No upper bound for k = 17 has been published to our knowledge.",
+      "prior_art": "a(17) of OEIS A398541 was open when this was computed, and the published lower bound was N(17,2) >= 273 (T. A. Lystad, Zenodo DOI 10.5281/zenodo.21840279, periodic witness at N = 272). The lower side here, a witness at N = 273, is claimed by this repository as N17_2_lower_274. No upper bound for k = 17 had been published to our knowledge. a(17) = 274 was submitted to A398541 from this result on 2026-08-28 and approved on 2026-08-30.",
       "notes": "Solver kissat 4.0.1, invoked as `kissat -q <cube.cnf>`, on one 16-core x86-64 laptop (Intel Core Ultra 7 255H) running Windows 11, with 14 to 16 cubes solved concurrently. The totalizer wave ran 2026-08-24 to 2026-08-26 and the seqcount wave 2026-08-26 to 2026-08-28; four seqcount cubes exceeded a 3600 s cap on the first pass and were re-solved to UNSAT at a 7200 s cap. Upper side: every one of the 16384 totalizer cubes at N = 274 returned UNSAT, and the 4096 seqcount cubes of the confirming wave did likewise - two different encodings of the same question, which is what W6 requires and what carries this to unsat-dual. Both waves ran the driver's --no-proof mode, so no verdict carries a proof digest and transcripts are null on both sides; per docs/TDD.md that is the honest shape for a wave whose worth rests on encoder diversity rather than proof volume, and wave-drat-verified sorts below unsat-dual regardless. The cube sets are reproducible: base.cnf and cubes.txt of each wave hash to the values recorded in its manifest, regenerable from snapshot_commit 54ca57814f25daf06a644efdea9ac4ec6a431c5c."
     }
   ]

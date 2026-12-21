@@ -817,6 +817,15 @@ def test_reverify_refuses_a_proof_the_checker_rejects(capsys, tmp_path, monkeypa
     assert any(line.startswith("FAIL W4 ") for line in failures(out)), out
 
 
+def test_reverify_refuses_a_comment_that_quotes_the_verdict(capsys, tmp_path, monkeypatch):
+    checker = stub_checker(tmp_path / "bin", "c the last run printed s VERIFIED")
+    monkeypatch.setattr("gate.verify_all.find_drat_trim", lambda: checker)
+    root = build_wave_repo(tmp_path / "repo")
+    code, out = run(root, capsys, extra=["--reverify-drat"])
+    assert code != 0, out
+    assert any(line.startswith("FAIL W4 ") for line in failures(out)), out
+
+
 def test_reverify_says_so_when_the_proofs_are_gone(capsys, tmp_path, monkeypatch):
     # The campaign deletes proofs once a checker has read them, so this is the
     # ordinary case, not an edge one. It must be an INFO with a count, not a

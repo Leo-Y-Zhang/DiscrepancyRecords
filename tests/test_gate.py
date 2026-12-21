@@ -441,6 +441,17 @@ def test_reverify_refuses_a_run_proof_the_checker_rejects(capsys, tmp_path, monk
     assert "FAIL G4 N3_2_exact_9 drat-trim re-run did not verify" in out
 
 
+def test_reverify_refuses_a_comment_that_quotes_the_verdict(capsys, tmp_path, monkeypatch):
+    # Only a whole status line is a verdict. A checker that prints a comment
+    # containing the words, and then no status line at all, has verified nothing.
+    root = reverify_setup(
+        tmp_path, monkeypatch, regenerated_instance(tmp_path), "c the last run printed s VERIFIED"
+    )
+    code, out = run(root, capsys, extra=["--reverify-drat"])
+    assert code != 0, out
+    assert "FAIL G4 N3_2_exact_9 drat-trim re-run did not verify" in out
+
+
 def test_reverify_refuses_an_instance_g3_did_not_regenerate(capsys, tmp_path, monkeypatch):
     # The instance is gitignored bulk, so the file at the recorded path is
     # whatever is on disk. Two complementary units are unsatisfiable by unit

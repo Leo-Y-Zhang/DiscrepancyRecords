@@ -559,6 +559,20 @@ def find_drat_trim() -> str | None:
     return shutil.which("drat-trim")
 
 
+def checker_verified(completed: subprocess.CompletedProcess[str]) -> bool:
+    """Exit 0 and a whole status line saying so, with no failure line beside it.
+
+    A substring test accepted a comment that merely contains the words, which
+    is no verdict at all.
+    """
+    status = {line.strip() for line in completed.stdout.splitlines()}
+    return (
+        completed.returncode == 0
+        and "s VERIFIED" in status
+        and "s NOT VERIFIED" not in status
+    )
+
+
 def rule_g4(
     claim: dict, claim_id: str, root: Path, instance_shas: set[str],
     reverify: bool, report: Report,
@@ -665,7 +679,7 @@ def rule_g4(
         [binary, str(instance_path), str(proof_path)],
         capture_output=True, text=True, check=False,
     )
-    if completed.returncode != 0 or "s VERIFIED" not in completed.stdout:
+    if not checker_verified(completed):
         report.fail("G4", claim_id, f"drat-trim re-run did not verify (rc {completed.returncode})")
         return 0
     return LEVEL_DRAT_REVERIFIED
@@ -1222,7 +1236,7 @@ def reverify_wave(
                 [binary, str(instance["path"]), str(proof_path)],
                 capture_output=True, text=True, check=False,
             )
-            if completed.returncode != 0 or "s VERIFIED" not in completed.stdout:
+            if not checker_verified(completed):
                 report.fail(
                     "W4", claim_id,
                     f"{label}: cube {cube} did not re-verify (rc {completed.returncode})",
