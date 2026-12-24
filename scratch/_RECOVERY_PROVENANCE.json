@@ -48,13 +48,6 @@
   "bytes": 12033,
   "edits_after": 0
  },
- "claude_sessions.ps1": {
-  "observations": 1,
-  "newest": "2026-08-19T18:27:03.826Z",
-  "source": "Write",
-  "bytes": 354,
-  "edits_after": 0
- },
  "close_sample_gap.py": {
   "observations": 1,
   "newest": "2026-08-24T01:07:21.223Z",

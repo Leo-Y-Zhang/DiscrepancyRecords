@@ -77,9 +77,7 @@ It is being restarted over and over and is producing nothing. This is NOT the
 mathematics failing and NOT a SAT verdict - it is a fault in the plumbing, and
 everything computed so far is safe on disk.
 
-TO FIX IT: open Claude Code on this laptop and say exactly
-
-    continue with erdos
+TO FIX IT: open the repository on this laptop and restart the campaign by hand.
 
 Nothing is time-critical, but every hour it stays stuck is an hour of compute
 not happening.
@@ -95,12 +93,10 @@ DONE_NOTICE = """THE ERDOS #176 CAMPAIGN HAS FINISHED. Nothing is broken - this 
 The computation for a(17) = N(17,2) = 274 is complete and DONE.json is written.
 Every cube was solved twice, under two independent encodings.
 
-WHAT IS LEFT is not compute. It needs one Claude Code session, a few hours:
+WHAT IS LEFT is not compute. It needs a few hours of work by hand:
 import the evidence for both waves, write the claim, run the gate, push.
 
-TO START IT: open Claude Code on this laptop and say exactly
-
-    continue with erdos
+TO START IT: open the repository on this laptop.
 
 That phrase is enough - the session will pick this up with no explanation from
 you. Nothing is time-critical and nothing degrades while it waits.

@@ -127,9 +127,9 @@ def test_thresholds_are_sane(wd):
         "must span enough polls that the restarts can actually accumulate"
 
 
-def test_stall_notice_names_the_recovery_phrase(wd):
-    """The notice is the ONLY channel to the operator. It has to say the words
-    that start a session, and must not read as the mathematics failing."""
+def test_stall_notice_says_how_to_recover(wd):
+    """The notice is the ONLY channel to the operator. It has to say what
+    to do, and must not read as the mathematics failing."""
     watchdog, _ = wd
-    assert "continue with erdos" in watchdog.STALL_NOTICE
+    assert "restart the campaign" in watchdog.STALL_NOTICE
     assert "NOT the" in watchdog.STALL_NOTICE
