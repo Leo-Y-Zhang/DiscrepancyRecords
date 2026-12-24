@@ -57,6 +57,7 @@ The Status above says what is on record for it.
   operational code, not evidence: nothing in `claims/` may point into it, and it
   carries the campaign machine's tool paths, so G6 does not scan it.
 - `docs/PRD.md`, `docs/TDD.md` - why and how, written before the code.
+- [`PRINCIPLES.md`](PRINCIPLES.md) - what is promised, what could go wrong, and which test stops it.
 
 ## Running it
 
