@@ -772,7 +772,7 @@ run.
 
 ## Build order
 
-1. Skeleton: `LICENSE` (MIT, `Leo Y. Zhang`), `requirements-dev.txt` with a
+1. Skeleton: `LICENSE` (MIT then, Apache 2.0 now), `requirements-dev.txt` with a
    pinned `ruff`, `nk2/__init__.py`, empty `claims/` and `evidence/` trees.
 2. `aps.py` + tests (closed form vs enumeration) - nothing works without
    canonical AP order.
