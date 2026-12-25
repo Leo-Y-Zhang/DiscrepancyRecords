@@ -1,0 +1,11 @@
+DiscrepancyRecords - SAT search for N(k,2)
+Copyright 2026 Leo Y. Zhang
+
+Licensed under the Apache License, Version 2.0. See LICENSE.
+
+Not covered: material from the On-Line Encyclopedia of Integer Sequences
+(the published terms a(2) to a(16) of A398541 in `claims/ANCHORS.json`
+and `gate/verify_all.py`).
+It is (c) The OEIS Foundation Inc. and its contributors, licensed CC BY-SA 4.0
+<https://creativecommons.org/licenses/by-sa/4.0/>, and is used here under those
+terms.

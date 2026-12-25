@@ -185,4 +185,4 @@ the published description - nine `+1` then eight `-1`, period 17, tiled 16 times
 
 ## License
 
-Proprietary source-available - see [LICENSE](LICENSE). You may read it, run it, and publish what you find, including a refutation. No reuse, modification, redistribution, or use as machine-learning training data. Author: Leo Y. Zhang.
+Apache License 2.0, see [LICENSE](LICENSE): use it, change it and share it, also commercially, as long as the notices stay. [NOTICE](NOTICE) lists what the licence does not cover. Author: Leo Y. Zhang.
