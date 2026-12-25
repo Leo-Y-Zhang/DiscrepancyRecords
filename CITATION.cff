@@ -13,7 +13,7 @@ authors:
     given-names: Leo Y.
     orcid: "https://orcid.org/0009-0008-1145-7969"
 repository-code: "https://github.com/Leo-Y-Zhang/DiscrepancyRecords"
-license-url: "https://github.com/Leo-Y-Zhang/DiscrepancyRecords/blob/main/LICENSE"
+license: Apache-2.0
 # Fill these three in from the Zenodo record created by the first release, then
 # commit. Until they are set this file says who wrote the software and where it
 # lives, which is true, but gives nobody a citable, permanent address -- and the
