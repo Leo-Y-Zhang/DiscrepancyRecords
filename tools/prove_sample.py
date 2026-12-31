@@ -52,11 +52,12 @@ from nk2.solve import (  # noqa: E402
 WAVES = Path(__file__).resolve().parent.parent / "evidence" / "waves"
 
 # How many cases a run draws from each wave.
-CASES = {"wave274tot": 6, "wave274": 2}
-# A case that took longer than this when it was recorded is never drawn, in seconds.
+CASES = {"wave274tot": 4, "wave274": 2}
+# A case that took longer than this when it was recorded is never drawn, in seconds. The checker
+# is the slow part: for a case of 86 s it read a proof of 106 MB for 801 s (31 Dec 2026).
 LONGEST = 300
 # Seconds for the solver and again for the checker. Reaching it is a failure, not a skip.
-TIMEOUT = 900
+TIMEOUT = 2700
 
 Command = str | Sequence[str]
 
