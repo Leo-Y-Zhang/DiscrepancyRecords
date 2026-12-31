@@ -221,6 +221,13 @@ def test_a_search_with_too_few_cases_to_draw_is_red(tools, capsys, monkeypatch, 
     assert "FAIL other: 2 cases are to be drawn, there " in capsys.readouterr().out
 
 
+def test_the_drawn_cases_of_every_search_are_proved(tools, capsys, monkeypatch):
+    shutil.copytree(tools / "waves" / "small", tools / "waves" / "other")
+    monkeypatch.setattr(prove_sample, "CASES", {"small": 3, "other": 2})
+    assert main(["--seed", "5", "--workers", "1"]) == 0
+    assert "5 of 5 drawn cases proved" in capsys.readouterr().out
+
+
 def test_a_run_without_a_single_case_is_red(tools, monkeypatch):
     monkeypatch.setattr(prove_sample, "CASES", {})
     assert main(["--seed", "5"]) == 1
