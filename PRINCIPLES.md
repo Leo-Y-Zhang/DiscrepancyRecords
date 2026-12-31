@@ -1,5 +1,5 @@
 # Principles
-Checked: 2026-12-24
+Checked: 2026-12-31
 
 ## Product principles
 - This repository asserts what `claims/CLAIMS.json` lists and nothing else: four claims, the strongest
@@ -37,4 +37,5 @@ refuses any claim that points into it.
 | One search is counted as two | The second must have its own folder and another formula | `tests/test_gate_waves.py::test_confirming_wave_reading_the_primary_wave_verdicts_is_refused`, `tests/test_gate_waves.py::test_w6_confirmation_from_the_same_encoder_is_refused` |
 | The gate itself accepts everything | It feeds itself a bad colouring on every run and fails if that passes | `tests/test_gate.py::test_gate_fails_on_its_own_when_the_evaluator_accepts_everything` |
 | The README says more than the claims | Values and evidence level are compared | `tests/test_readme_matches_claims.py::test_the_readme_states_the_claimed_values_and_no_others` |
-| The solver was wrong about a case, or a verdict was written without a run | nothing yet: return code 20 is taken on trust | OPEN: run the waves again with proofs (about 1,500 solver hours) or prove a new random sample of cases in CI each week |
+| The solver was wrong about a case, or a verdict was written without a run | Every week some cases drawn by chance are solved again with a DRAT proof, and drat-trim reads the proof: anything but a verified refutation is red, and so is a draw that comes out short. A spot check: 208 cases a year from 12,873 of the 16,384 in the first search and 104 from 1,574 of the 4,096 in the second, those recorded with at most five minutes | `tests/test_prove_sample.py::test_one_case_with_a_solution_is_red`, `tests/test_prove_sample.py::test_one_drawn_case_whose_proof_does_not_check_is_red`, `tests/test_prove_sample.py::test_solver_and_checker_are_given_the_drawn_case_and_nothing_else`, `tests/test_prove_sample.py::test_a_search_with_too_few_cases_to_draw_is_red`, `.github/workflows/weekly-proofs.yml` |
+| The same in a case that was never drawn, or in a harder one, which never is | nothing yet: return code 20 is taken on trust, although the two searches use different formulas | OPEN: prove every case once on a machine of our own (1,500 solver hours, and several times that for the checker) |

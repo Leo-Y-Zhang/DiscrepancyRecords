@@ -1,0 +1,64 @@
+name: weekly proofs
+
+# The gate believes the solver: return code 20 is on record for each of the 20,480 cases, and no
+# proof of it. Every week this draws some of the cases by chance, solves them again with a DRAT
+# proof and has drat-trim read the proof. Anything else than a verified refutation is red.
+# tools/prove_sample.py says how the draw works and how to repeat one.
+
+on:
+  schedule:
+    - cron: '41 4 * * 0'
+  workflow_dispatch:
+    inputs:
+      seed:
+        description: Repeat an old draw (a whole number); empty for a new one
+        default: ''
+  pull_request:
+    paths: [.github/workflows/weekly-proofs.yml, tools/prove_sample.py]
+
+permissions:
+  contents: read
+
+jobs:
+  prove:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      # The two sources MathRecords is checked with, pinned the same way. Kissat 4.0.1 is also
+      # the version that solved the two waves.
+      DRAT_TRIM_COMMIT: 2e3b2dc0ecf938addbd779d42877b6ed69d9a985
+      DRAT_TRIM_SHA256: d834b649f437e091597f5347f259b9f681087f89ca0844d0cee250a1a1a0c2ee
+      KISSAT_TAG: rel-4.0.1
+      # A tag can be moved, so the commit it resolves to is checked as well.
+      KISSAT_COMMIT: 43f02cf3e992cb44653b35e5cb26f93281552ae0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+
+      - name: Build drat-trim from pinned upstream source
+        run: |
+          mkdir -p "$RUNNER_TEMP/bin"
+          curl -sSfL -o "$RUNNER_TEMP/drat-trim.c" \
+            "https://raw.githubusercontent.com/marijnheule/drat-trim/${DRAT_TRIM_COMMIT}/drat-trim.c"
+          echo "${DRAT_TRIM_SHA256}  $RUNNER_TEMP/drat-trim.c" | sha256sum -c -
+          cc -O2 -o "$RUNNER_TEMP/bin/drat-trim" "$RUNNER_TEMP/drat-trim.c"
+
+      - name: Build kissat from pinned upstream source
+        run: |
+          git clone --quiet --depth 1 --branch "$KISSAT_TAG" \
+            https://github.com/arminbiere/kissat.git "$RUNNER_TEMP/kissat"
+          test "$(git -C "$RUNNER_TEMP/kissat" rev-parse HEAD)" = "$KISSAT_COMMIT"
+          cd "$RUNNER_TEMP/kissat"
+          ./configure
+          make -C build -j"$(nproc)" kissat
+          cp build/kissat "$RUNNER_TEMP/bin/kissat"
+          "$RUNNER_TEMP/bin/kissat" --version
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+
+      - name: Prove the cases drawn this week
+        env:
+          SEED: ${{ inputs.seed || github.run_id }}
+        run: python tools/prove_sample.py --seed "$SEED"

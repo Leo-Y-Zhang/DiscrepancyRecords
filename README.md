@@ -15,7 +15,9 @@ kissat. The gate regenerates both waves' base instances and cube sets from the
 encoders in this repository and re-evaluates the witness, but it takes the
 solver's word for each cube: no DRAT proofs were recorded for these waves, so
 the claim sits below `drat-transcript` in the evidence ladder defined in `gate/verify_all.py` and is not yet
-proof-checked. This README will say more only when `gate/verify_all.py` exits 0
+proof-checked. Every week `tools/prove_sample.py` draws six of the shorter cubes by
+chance, solves them again with a DRAT proof and has drat-trim check it. That is a
+spot check and does not raise the claim. This README will say more only when `gate/verify_all.py` exits 0
 on a claim that says more.
 
 ## The quantity
@@ -43,6 +45,8 @@ The Status above says what is on record for it.
   evidence: it refuses anything incomplete, re-derives the cube set from the
   split, consolidates the per-cube verdicts into one file, copies no proof, and
   prints the claim to paste in.
+- `tools/prove_sample.py` - the weekly spot check: draws recorded cases by chance and proves them
+  with kissat and drat-trim (`.github/workflows/weekly-proofs.yml`).
 - `claims/` - what this repo asserts, and the evidence level of each assertion.
 - `evidence/` - witnesses and run-logs, plus drat-trim transcripts once proofs
   are emitted; no transcript is on record yet, and every claim carries a null
