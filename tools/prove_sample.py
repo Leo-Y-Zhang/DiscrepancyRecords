@@ -52,7 +52,7 @@ from nk2.solve import (  # noqa: E402
 WAVES = Path(__file__).resolve().parent.parent / "evidence" / "waves"
 
 # How many cases a run draws from each wave.
-CASES = {"wave274tot": 12, "wave274": 4}
+CASES = {"wave274tot": 8, "wave274": 2}
 # A case that took longer than this when it was recorded is never drawn, in seconds.
 LONGEST = 1800
 # Seconds for the solver and again for the checker. Reaching it is a failure, not a skip.

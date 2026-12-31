@@ -22,7 +22,7 @@ permissions:
 jobs:
   prove:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 45
     env:
       # The two sources MathRecords is checked with, pinned the same way. Kissat 4.0.1 is also
       # the version that solved the two waves.
