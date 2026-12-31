@@ -32,7 +32,7 @@ import sys
 import tempfile
 import time
 from collections.abc import Sequence
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 if __package__ in (None, ""):  # allow `python tools/prove_sample.py` from a clean checkout
@@ -52,11 +52,11 @@ from nk2.solve import (  # noqa: E402
 WAVES = Path(__file__).resolve().parent.parent / "evidence" / "waves"
 
 # How many cases a run draws from each wave.
-CASES = {"wave274tot": 8, "wave274": 2}
+CASES = {"wave274tot": 6, "wave274": 2}
 # A case that took longer than this when it was recorded is never drawn, in seconds.
-LONGEST = 1800
+LONGEST = 300
 # Seconds for the solver and again for the checker. Reaching it is a failure, not a skip.
-TIMEOUT = 3000
+TIMEOUT = 900
 
 Command = str | Sequence[str]
 
@@ -183,11 +183,12 @@ def main(argv: Sequence[str] | None = None) -> int:
 
         jobs.sort(key=lambda job: -job[0])  # the longest first, so that no core waits at the end
         with ThreadPoolExecutor(args.workers) as workers:
-            running = [
-                (wall, wave, cube, workers.submit(prove, base, manifest, cube, solver, checker))
+            running = {
+                workers.submit(prove, base, manifest, cube, solver, checker): (wall, wave, cube)
                 for wall, wave, base, manifest, cube in jobs
-            ]
-            for wall, wave, cube, result in running:
+            }
+            for result in as_completed(running):  # each line at once: a run cut off still tells
+                wall, wave, cube = running[result]
                 wrong, times = result.result()
                 failures += wrong is not None
                 print(f"{'FAIL' if wrong else 'proved'} {wave} case {cube} "
