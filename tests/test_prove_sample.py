@@ -7,6 +7,7 @@ the tool checks itself with them before every draw.
 
 import hashlib
 import json
+import shutil
 import sys
 
 import pytest
@@ -111,7 +112,7 @@ def test_a_checker_that_does_not_come_back_is_a_failure(small, tmp_path, monkeyp
 # A solver and a checker that know the two small answers: 21 is satisfiable, 22 is not.
 SOLVER = (
     "import pathlib\n"
-    "if '21' in sys.argv[-2] or 'sat.cnf' == pathlib.Path(sys.argv[-2]).name: sys.exit(10)\n"
+    "if pathlib.Path(sys.argv[-2]).name in ('sat.cnf',): sys.exit(10)\n"
     "pathlib.Path(sys.argv[-1]).write_text('1 0\\n' * 10)\n"
     "sys.exit(20)\n"
 )
@@ -163,11 +164,66 @@ def test_every_drawn_case_proved_is_green_and_the_draw_is_printed(tools, capsys)
 
 def test_one_case_with_a_solution_is_red(tools, capsys):
     cube = draw(5, "small", dict.fromkeys(range(4), 1.0), 3)[0][1]
-    stub(tools, "solver", SOLVER.replace("'21' in", f"'_{cube}.cnf' in"))
+    stub(tools, "solver", SOLVER.replace("('sat.cnf',)", f"('sat.cnf', 'small_{cube}.cnf')"))
     assert main(["--seed", "5", "--workers", "1"]) == 1
     out = capsys.readouterr().out
     assert f"FAIL small case {cube} " in out and "SATISFIABLE" in out
     assert "2 of 3 drawn cases proved" in out
+
+
+@pytest.mark.parametrize("answer", [
+    "print('s NOT VERIFIED'); sys.exit(1)",
+    "print('s TIMEOUT'); sys.exit()",
+    "sys.exit()",
+])
+def test_one_drawn_case_whose_proof_does_not_check_is_red(tools, capsys, answer):
+    """The checker is honest in the self-check and refuses a single drawn case."""
+    cube = draw(5, "small", dict.fromkeys(range(4), 1.0), 3)[0][1]
+    refuse = f"if pathlib.Path(sys.argv[1]).name == 'small_{cube}.cnf': {answer}\n"
+    stub(tools, "checker", "import pathlib\n" + refuse + CHECKER)
+    assert main(["--seed", "5", "--workers", "1"]) == 1
+    out = capsys.readouterr().out
+    assert f"FAIL small case {cube} " in out and "the proof does not check" in out
+    assert "2 of 3 drawn cases proved" in out
+
+
+def test_solver_and_checker_are_given_the_drawn_case_and_nothing_else(tools):
+    """What a case has to look like is worked out here: the base and one clause per bit."""
+    for name, body, argument in (("solver", SOLVER, -2), ("checker", CHECKER, 1)):
+        (tools / name).mkdir()
+        stub(tools, name, f"import pathlib\ngiven = pathlib.Path(sys.argv[{argument}])\n"
+             f"(pathlib.Path({str(tools / name)!r}) / given.name).write_bytes(given.read_bytes())\n"
+             + body)
+    assert main(["--seed", "5", "--workers", "1"]) == 0
+    head, body = (tools / "base.cnf").read_text(encoding="ascii").split("\n", 1)
+    p, cnf, variables, clauses = head.split()
+    for cube in draw(5, "small", dict.fromkeys(range(4), 1.0), 3)[0]:
+        first, second = (1 if cube % 2 else -1), (2 if cube >= 2 else -2)
+        case = (f"{p} {cnf} {variables} {int(clauses) + 2}\n" + body
+                + f"{first} 0\n{second} 0\n")
+        for name in ("solver", "checker"):
+            given = tools / name / f"small_{cube}.cnf"
+            assert given.read_text(encoding="ascii") == case, (name, cube)
+
+
+@pytest.mark.parametrize("seconds", [
+    {},
+    dict.fromkeys(range(4), prove_sample.LONGEST + 1.0),
+    {0: 1.0, 1: prove_sample.LONGEST + 1.0},
+])
+def test_a_search_with_too_few_cases_to_draw_is_red(tools, capsys, monkeypatch, seconds):
+    """The other search has enough: its proofs do not make up for the cases that are missing."""
+    shutil.copytree(tools / "waves" / "small", tools / "waves" / "other")
+    (tools / "waves" / "other" / "verdicts.jsonl").write_text(
+        "".join(json.dumps({"cube": c, "wall_s": w}) + "\n" for c, w in seconds.items()))
+    monkeypatch.setattr(prove_sample, "CASES", {"small": 3, "other": 2})
+    assert main(["--seed", "5", "--workers", "1"]) == 1
+    assert "FAIL other: 2 cases are to be drawn, there " in capsys.readouterr().out
+
+
+def test_a_run_without_a_single_case_is_red(tools, monkeypatch):
+    monkeypatch.setattr(prove_sample, "CASES", {})
+    assert main(["--seed", "5"]) == 1
 
 
 def test_a_formula_that_is_not_the_recorded_one_is_red(tools, capsys):

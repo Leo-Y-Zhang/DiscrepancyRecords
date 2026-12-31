@@ -45,6 +45,8 @@ The Status above says what is on record for it.
   evidence: it refuses anything incomplete, re-derives the cube set from the
   split, consolidates the per-cube verdicts into one file, copies no proof, and
   prints the claim to paste in.
+- `tools/prove_sample.py` - the weekly spot check: draws recorded cases by chance and proves them
+  with kissat and drat-trim (`.github/workflows/weekly-proofs.yml`).
 - `claims/` - what this repo asserts, and the evidence level of each assertion.
 - `evidence/` - witnesses and run-logs, plus drat-trim transcripts once proofs
   are emitted; no transcript is on record yet, and every claim carries a null

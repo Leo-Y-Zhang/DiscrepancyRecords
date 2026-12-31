@@ -180,6 +180,9 @@ def main(argv: Sequence[str] | None = None) -> int:
             cubes, pool = draw(args.seed, wave, seconds, count)
             print(f"draw: seed {args.seed}, {wave}, {len(cubes)} of the {pool} cases recorded "
                   f"with at most {LONGEST} s, of {len(seconds)}: {sorted(cubes)}", flush=True)
+            if len(cubes) < count:
+                print(f"FAIL {wave}: {count} cases are to be drawn, there are {pool}")
+                return 1
             jobs += [(seconds[cube], wave, base.path, manifest, cube) for cube in cubes]
 
         jobs.sort(key=lambda job: -job[0])  # the longest first, so that no core waits at the end
